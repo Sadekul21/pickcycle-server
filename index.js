@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import { connectDB } from './db.js'
+import categoryRoutes from './routes/categoryRoutes.js'
 
 const app = express()
 const port = process.env.PORT || 5000
@@ -30,6 +31,8 @@ app.use(async (req, res, next) => {
 app.get('/health', (req, res) => {
   res.send({ message: 'Server and database are working' })
 })
+
+app.use('/categories', categoryRoutes)
 
 app.use((req, res) => {
   res.status(404).send({ message: 'Route not found' })
