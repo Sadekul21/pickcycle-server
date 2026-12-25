@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import mongoose from 'mongoose'
 import { connectDB } from './db.js'
+import Area from './models/Area.js'
 import Category from './models/Category.js'
 
 const categories = [
@@ -74,19 +75,48 @@ const categories = [
   },
 ]
 
+const areas = [
+  {
+    name: 'Bangsar',
+    city: 'Kuala Lumpur',
+    description: 'Homes and shops around Jalan Telawi and Bangsar Baru.',
+  },
+  {
+    name: 'Cheras',
+    city: 'Kuala Lumpur',
+    description: 'Taman Connaught, Taman Midah and nearby streets.',
+  },
+  {
+    name: 'SS2',
+    city: 'Petaling Jaya',
+    description: 'SS2 and the shops around the square.',
+  },
+  {
+    name: 'Subang Jaya',
+    city: 'Selangor',
+    description: 'SS14 to SS19 and Subang town centre.',
+  },
+]
+
+const addMissing = async (Model, items, key) => {
+  let added = 0
+  for (const item of items) {
+    const exists = await Model.exists({ [key]: item[key] })
+    if (exists) continue
+
+    await Model.create(item)
+    added++
+  }
+  return added
+}
+
 try {
   await connectDB()
 
-  let added = 0
-  for (const category of categories) {
-    const exists = await Category.exists({ slug: category.slug })
-    if (exists) continue
+  const newCategories = await addMissing(Category, categories, 'slug')
+  const newAreas = await addMissing(Area, areas, 'name')
 
-    await Category.create(category)
-    added++
-  }
-
-  console.log(`Seeding finished, ${added} categories added`)
+  console.log(`Seeding finished, ${newCategories} categories and ${newAreas} areas added`)
 } catch (error) {
   console.error('Seeding failed:', error.message)
 } finally {

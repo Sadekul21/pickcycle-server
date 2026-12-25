@@ -2,7 +2,9 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import { connectDB } from './db.js'
+import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
+import requestRoutes from './routes/requestRoutes.js'
 import uploadRoutes from './routes/uploadRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 
@@ -35,6 +37,8 @@ app.get('/health', (req, res) => {
 })
 
 app.use('/categories', categoryRoutes)
+app.use('/areas', areaRoutes)
+app.use('/requests', requestRoutes)
 app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
 
