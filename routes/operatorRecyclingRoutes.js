@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import { verifyRole, verifyToken } from '../middleware/verifyToken.js'
 import PickupRequest from '../models/PickupRequest.js'
 import RecyclingCenter from '../models/RecyclingCenter.js'
+import { notifyAdmins, notifyCustomer } from '../utils/notify.js'
 
 const router = express.Router()
 
@@ -93,6 +94,20 @@ router.patch('/:id/complete', async (req, res) => {
   if (!request) {
     return res.status(400).send({ message: 'This request has already been completed' })
   }
+
+  const { requestNumber } = request
+  await notifyCustomer(
+    request,
+    'COMPLETED',
+    'Recycling completed',
+    `The recycling results for ${requestNumber} are ready.`
+  )
+  await notifyAdmins(
+    request,
+    'COMPLETED',
+    'Recycling completed',
+    `${requestNumber} is sorted and completed.`
+  )
   res.send(request)
 })
 

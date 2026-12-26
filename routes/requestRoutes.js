@@ -6,6 +6,7 @@ import Category from '../models/Category.js'
 import { getRequestNumber } from '../models/Counter.js'
 import PickupRequest from '../models/PickupRequest.js'
 import { checkRequest } from '../utils/checkRequest.js'
+import { notifyAdmins, notifyOperator } from '../utils/notify.js'
 
 const router = express.Router()
 
@@ -68,6 +69,12 @@ router.post('/', async (req, res) => {
     history: [{ status: 'REQUESTED' }],
   })
 
+  await notifyAdmins(
+    request,
+    'REQUESTED',
+    'New collection request',
+    `${request.requestNumber} from ${name}, ${area.name}.`
+  )
   res.status(201).send(request)
 })
 
@@ -110,6 +117,20 @@ router.patch('/:id/cancel', async (req, res) => {
       ? res.status(400).send({ message: 'This request can’t be cancelled anymore' })
       : res.status(404).send({ message: 'Request not found' })
   }
+
+  const { requestNumber, customer } = request
+  await notifyOperator(
+    request,
+    'CANCELLED',
+    'Request cancelled',
+    `The customer cancelled ${requestNumber}. No pickup is needed.`
+  )
+  await notifyAdmins(
+    request,
+    'CANCELLED',
+    'Request cancelled',
+    `${customer.name} cancelled ${requestNumber}.`
+  )
   res.send(request)
 })
 

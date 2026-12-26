@@ -1,6 +1,8 @@
 import Stripe from 'stripe'
 import Payment from '../models/Payment.js'
 import PickupRequest from '../models/PickupRequest.js'
+import { formatPrice } from './format.js'
+import { notifyAdmins, notifyCustomer, notifyOperator } from './notify.js'
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
@@ -60,6 +62,21 @@ export const createPayment = async (request, attempt) => {
   return payment
 }
 
+const notifyPaid = async (request) => {
+  const { requestNumber, finalFee } = request
+  const title = 'Payment received'
+  const fee = formatPrice(finalFee)
+
+  await notifyCustomer(request, 'PAID', title, `We received ${fee} for ${requestNumber}.`)
+  await notifyOperator(
+    request,
+    'PAID',
+    title,
+    `${requestNumber} is paid. You can record the recycling now.`
+  )
+  await notifyAdmins(request, 'PAID', title, `${fee} for ${requestNumber}.`)
+}
+
 const savePaid = async (payment, session) => {
   const isCorrect =
     session.client_reference_id === String(payment.request) &&
@@ -73,13 +90,15 @@ const savePaid = async (payment, session) => {
   const { card } = charge.payment_method_details
   const paidAt = new Date(charge.created * 1000)
 
-  await PickupRequest.updateOne(
+  const request = await PickupRequest.findOneAndUpdate(
     { _id: payment.request, status: 'AWAITING_PAYMENT' },
     {
       $set: { status: 'PAID', paymentStatus: 'PAID' },
       $push: { history: { status: 'PAID', date: paidAt } },
-    }
+    },
+    { returnDocument: 'after' }
   )
+  if (request) await notifyPaid(request)
 
   return Payment.findByIdAndUpdate(
     payment._id,

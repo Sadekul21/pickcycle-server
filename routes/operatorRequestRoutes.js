@@ -3,7 +3,9 @@ import mongoose from 'mongoose'
 import { verifyRole, verifyToken } from '../middleware/verifyToken.js'
 import PickupRequest, { timeSlots } from '../models/PickupRequest.js'
 import { getToday, isValidDate } from '../utils/checkRequest.js'
+import { formatDate, formatPrice } from '../utils/format.js'
 import { getFinalFee } from '../utils/money.js'
+import { notifyCustomer } from '../utils/notify.js'
 
 const router = express.Router()
 
@@ -43,11 +45,11 @@ const updateRequest = async (req, res, statuses, changes) => {
   )
 
   if (!request) {
-    return res
+    res
       .status(400)
       .send({ message: 'This request has changed, refresh the page and try again' })
   }
-  res.send(request)
+  return request
 }
 
 router.use(verifyToken, verifyRole('operator'))
@@ -81,10 +83,19 @@ router.patch('/:id/schedule', async (req, res) => {
   }
 
   const isNew = req.request.status === 'APPROVED'
-  await updateRequest(req, res, [isNew ? 'APPROVED' : 'SCHEDULED'], {
+  const request = await updateRequest(req, res, [isNew ? 'APPROVED' : 'SCHEDULED'], {
     $set: { status: 'SCHEDULED', scheduledDate: date, scheduledSlot: slot },
     ...(isNew && { $push: { history: { status: 'SCHEDULED' } } }),
   })
+  if (!request) return
+
+  await notifyCustomer(
+    request,
+    'SCHEDULED',
+    isNew ? 'Pickup scheduled' : 'Pickup time changed',
+    `${request.requestNumber} will be collected on ${formatDate(date)}, ${slot}.`
+  )
+  res.send(request)
 })
 
 router.patch('/:id/collect', async (req, res) => {
@@ -99,7 +110,7 @@ router.patch('/:id/collect', async (req, res) => {
     ),
   }))
 
-  await updateRequest(req, res, ['SCHEDULED'], {
+  const request = await updateRequest(req, res, ['SCHEDULED'], {
     $set: {
       status: 'COLLECTED',
       items,
@@ -109,13 +120,31 @@ router.patch('/:id/collect', async (req, res) => {
     },
     $push: { history: { status: 'COLLECTED' } },
   })
+  if (!request) return
+
+  await notifyCustomer(
+    request,
+    'COLLECTED',
+    'Waste collected',
+    `We collected and weighed the waste for ${request.requestNumber}.`
+  )
+  res.send(request)
 })
 
 router.patch('/:id/confirm-fee', async (req, res) => {
-  await updateRequest(req, res, ['COLLECTED'], {
+  const request = await updateRequest(req, res, ['COLLECTED'], {
     $set: { status: 'AWAITING_PAYMENT', finalFee: getFinalFee(req.request.items) },
     $push: { history: { status: 'AWAITING_PAYMENT' } },
   })
+  if (!request) return
+
+  await notifyCustomer(
+    request,
+    'AWAITING_PAYMENT',
+    'Your final fee is ready',
+    `The final fee for ${request.requestNumber} is ${formatPrice(request.finalFee)}.`
+  )
+  res.send(request)
 })
 
 export default router
