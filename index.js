@@ -16,6 +16,7 @@ import operatorRecyclingRoutes from './routes/operatorRecyclingRoutes.js'
 import operatorRequestRoutes from './routes/operatorRequestRoutes.js'
 import paymentRoutes from './routes/paymentRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
+import statsRoutes from './routes/statsRoutes.js'
 import stripeWebhook from './routes/stripeWebhook.js'
 import uploadRoutes from './routes/uploadRoutes.js'
 import userRoutes from './routes/userRoutes.js'
@@ -56,6 +57,7 @@ app.use('/requests', requestRoutes)
 app.use('/payments', paymentRoutes)
 app.use('/notifications', notificationRoutes)
 app.use('/assistant', assistantRoutes)
+app.use('/stats', statsRoutes)
 app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
 
