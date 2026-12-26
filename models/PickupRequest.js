@@ -29,6 +29,7 @@ const itemSchema = new mongoose.Schema(
     actualWeight: { type: Number, default: null },
     recyclableWeight: { type: Number, default: null },
     nonRecyclableWeight: { type: Number, default: null },
+    recyclingCenterId: { type: ObjectId, ref: 'RecyclingCenter', default: null },
     recyclingCenter: { type: String, default: '' },
     processingNotes: { type: String, default: '' },
     processingStatus: {

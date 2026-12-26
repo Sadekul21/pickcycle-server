@@ -4,11 +4,13 @@ import cors from 'cors'
 import { connectDB } from './db.js'
 import adminAreaRoutes from './routes/adminAreaRoutes.js'
 import adminCategoryRoutes from './routes/adminCategoryRoutes.js'
+import adminCenterRoutes from './routes/adminCenterRoutes.js'
 import adminCustomerRoutes from './routes/adminCustomerRoutes.js'
 import adminOperatorRoutes from './routes/adminOperatorRoutes.js'
 import adminRequestRoutes from './routes/adminRequestRoutes.js'
 import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
+import operatorRecyclingRoutes from './routes/operatorRecyclingRoutes.js'
 import operatorRequestRoutes from './routes/operatorRequestRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
 import uploadRoutes from './routes/uploadRoutes.js'
@@ -49,12 +51,14 @@ app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
 
 app.use('/operator/requests', operatorRequestRoutes)
+app.use('/operator/recycling', operatorRecyclingRoutes)
 
 app.use('/admin/categories', adminCategoryRoutes)
 app.use('/admin/areas', adminAreaRoutes)
 app.use('/admin/operators', adminOperatorRoutes)
 app.use('/admin/customers', adminCustomerRoutes)
 app.use('/admin/requests', adminRequestRoutes)
+app.use('/admin/centers', adminCenterRoutes)
 
 app.use((req, res) => {
   res.status(404).send({ message: 'Route not found' })
