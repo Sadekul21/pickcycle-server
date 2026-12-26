@@ -12,7 +12,9 @@ import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
 import operatorRecyclingRoutes from './routes/operatorRecyclingRoutes.js'
 import operatorRequestRoutes from './routes/operatorRequestRoutes.js'
+import paymentRoutes from './routes/paymentRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
+import stripeWebhook from './routes/stripeWebhook.js'
 import uploadRoutes from './routes/uploadRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 
@@ -24,7 +26,6 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
   .map((url) => url.trim())
 
 app.use(cors({ origin: allowedOrigins, credentials: true }))
-app.use(express.json())
 
 app.get('/', (req, res) => {
   res.send({ message: 'PickCycle server is running' })
@@ -44,9 +45,13 @@ app.get('/health', (req, res) => {
   res.send({ message: 'Server and database are working' })
 })
 
+app.use('/stripe/webhook', stripeWebhook)
+app.use(express.json())
+
 app.use('/categories', categoryRoutes)
 app.use('/areas', areaRoutes)
 app.use('/requests', requestRoutes)
+app.use('/payments', paymentRoutes)
 app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
 
