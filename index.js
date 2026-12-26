@@ -2,6 +2,8 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import { connectDB } from './db.js'
+import adminAreaRoutes from './routes/adminAreaRoutes.js'
+import adminCategoryRoutes from './routes/adminCategoryRoutes.js'
 import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
@@ -41,6 +43,9 @@ app.use('/areas', areaRoutes)
 app.use('/requests', requestRoutes)
 app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
+
+app.use('/admin/categories', adminCategoryRoutes)
+app.use('/admin/areas', adminAreaRoutes)
 
 app.use((req, res) => {
   res.status(404).send({ message: 'Route not found' })
