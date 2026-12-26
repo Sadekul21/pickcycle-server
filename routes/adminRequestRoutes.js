@@ -1,6 +1,7 @@
 import express from 'express'
 import mongoose from 'mongoose'
 import { verifyRole, verifyToken } from '../middleware/verifyToken.js'
+import Payment from '../models/Payment.js'
 import PickupRequest from '../models/PickupRequest.js'
 import User from '../models/User.js'
 
@@ -45,12 +46,14 @@ router.get('/', async (req, res) => {
 })
 
 router.get('/:id', async (req, res) => {
-  const request = await PickupRequest.findById(req.params.id).populate(
-    'operator',
-    'name phone'
-  )
+  const { id } = req.params
+  const [request, payment] = await Promise.all([
+    PickupRequest.findById(id).populate('operator', 'name phone'),
+    Payment.findOne({ request: id }).select('-checkoutUrl').sort({ createdAt: -1 }),
+  ])
+
   if (!request) return res.status(404).send({ message: 'Request not found' })
-  res.send(request)
+  res.send({ ...request.toObject(), payment })
 })
 
 router.patch('/:id/approve', async (req, res) => {
