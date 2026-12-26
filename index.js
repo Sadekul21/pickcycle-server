@@ -4,6 +4,8 @@ import cors from 'cors'
 import { connectDB } from './db.js'
 import adminAreaRoutes from './routes/adminAreaRoutes.js'
 import adminCategoryRoutes from './routes/adminCategoryRoutes.js'
+import adminCustomerRoutes from './routes/adminCustomerRoutes.js'
+import adminOperatorRoutes from './routes/adminOperatorRoutes.js'
 import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
@@ -46,6 +48,8 @@ app.use('/uploads', uploadRoutes)
 
 app.use('/admin/categories', adminCategoryRoutes)
 app.use('/admin/areas', adminAreaRoutes)
+app.use('/admin/operators', adminOperatorRoutes)
+app.use('/admin/customers', adminCustomerRoutes)
 
 app.use((req, res) => {
   res.status(404).send({ message: 'Route not found' })

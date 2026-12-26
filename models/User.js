@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
       default: 'customer',
     },
     isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: false },
   },
   { collection: 'user', timestamps: true }
 )
