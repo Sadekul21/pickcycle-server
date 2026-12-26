@@ -9,6 +9,7 @@ import adminOperatorRoutes from './routes/adminOperatorRoutes.js'
 import adminRequestRoutes from './routes/adminRequestRoutes.js'
 import areaRoutes from './routes/areaRoutes.js'
 import categoryRoutes from './routes/categoryRoutes.js'
+import operatorRequestRoutes from './routes/operatorRequestRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
 import uploadRoutes from './routes/uploadRoutes.js'
 import userRoutes from './routes/userRoutes.js'
@@ -46,6 +47,8 @@ app.use('/areas', areaRoutes)
 app.use('/requests', requestRoutes)
 app.use('/users', userRoutes)
 app.use('/uploads', uploadRoutes)
+
+app.use('/operator/requests', operatorRequestRoutes)
 
 app.use('/admin/categories', adminCategoryRoutes)
 app.use('/admin/areas', adminAreaRoutes)

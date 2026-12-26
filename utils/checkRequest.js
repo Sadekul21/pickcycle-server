@@ -2,10 +2,10 @@ import { timeSlots } from '../models/PickupRequest.js'
 
 const maxWeight = 1000
 
-const getToday = () =>
+export const getToday = () =>
   new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' })
 
-const isValidDate = (value) => {
+export const isValidDate = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
 
   const date = new Date(value)
